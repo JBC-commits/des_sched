@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desiree's Nurse Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6f0;
+    --surface: #ffffff;
+    --surface2: #fef9f5;
+    --primary: #e8547a;
+    --primary-light: #fde8ef;
+    --primary-dark: #c43060;
+    --teal: #2a9d8f;
+    --teal-light: #e0f5f3;
+    --amber: #f4a261;
+    --amber-light: #fef3e8;
+    --midnight: #264653;
+    --text: #1a1a2e;
+    --muted: #8892a4;
+    --border: #ede8e3;
+    --shadow: rgba(232,84,122,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,84,122,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(42,157,143,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  }
+
+  .header-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+  }
+
+  .brand { display: flex; align-items: center; gap: 14px; }
+
+  .brand-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 15px var(--shadow);
+  }
+
+  .brand-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--text); line-height: 1;
+  }
+
+  .brand-text p {
+    font-size: 0.72rem; color: var(--muted);
+    font-weight: 400; margin-top: 2px; letter-spacing: 0.5px;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .today-badge {
+    background: var(--primary-light); color: var(--primary-dark);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.3px;
+  }
+
+  .hero {
+    max-width: 1300px; margin: 32px auto 0;
+    padding: 0 32px; position: relative; z-index: 1;
+  }
+
+  .hero-card {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: 24px; padding: 32px 40px; color: white;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 20px 60px rgba(232,84,122,0.3);
+    overflow: hidden; position: relative;
+  }
+
+  .hero-card::before {
+    content: '🏥'; position: absolute;
+    right: 160px; top: -20px; font-size: 8rem; opacity: 0.08;
+  }
+
+  .hero-card::after {
+    content: '💊'; position: absolute;
+    right: 60px; bottom: -10px; font-size: 6rem; opacity: 0.08;
+  }
+
+  .hero-greeting {
+    font-size: 0.8rem; opacity: 0.8; letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 500; margin-bottom: 6px;
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem; font-weight: 700; line-height: 1; margin-bottom: 8px;
+  }
+
+  .hero-role {
+    background: rgba(255,255,255,0.2); display: inline-block;
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; backdrop-filter: blur(10px); margin-bottom: 16px;
+  }
+
+  .hero-today { display: flex; gap: 20px; }
+  .hero-stat { text-align: center; }
+
+  .hero-stat-val {
+    font-size: 1.8rem; font-weight: 700;
+    font-family: 'DM Mono', monospace; line-height: 1;
+  }
+
+  .hero-stat-lbl {
+    font-size: 0.65rem; opacity: 0.75;
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 3px;
+  }
+
+  .hero-right { text-align: right; }
+
+  .hero-shift-box {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 16px; padding: 20px 28px;
+    backdrop-filter: blur(10px); min-width: 200px;
+  }
+
+  .hero-shift-label {
+    font-size: 0.68rem; opacity: 0.8; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  .hero-shift-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 700; letter-spacing: 2px;
+  }
+
+  .hero-shift-desc { font-size: 0.78rem; opacity: 0.85; margin-top: 4px; }
+
+  .content {
+    max-width: 1300px; margin: 0 auto;
+    padding: 28px 32px 60px; position: relative; z-index: 1;
+  }
+
+  .tabs {
+    display: flex; gap: 4px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 5px; width: fit-content; margin-bottom: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .tab {
+    padding: 9px 22px; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    font-weight: 500; cursor: pointer; background: none;
+    color: var(--muted); transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--primary); color: white;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 22px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  .stat-card-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+  .stat-card-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--primary); line-height: 1;
+  }
+
+  .stat-card-lbl {
+    font-size: 0.72rem; color: var(--muted); font-weight: 500;
+    margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .schedule-container {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px;
+  }
+
+  .schedule-header {
+    padding: 20px 28px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface2);
+  }
+
+  .schedule-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 600; color: var(--text);
+  }
+
+  .schedule-subtitle { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .full-table-wrap { overflow-x: auto; }
+
+  table.sched { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+
+  table.sched thead tr:first-child th {
+    background: var(--midnight); color: white;
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 1px; padding: 10px 10px;
+    text-align: center; font-weight: 500;
+  }
+
+  table.sched thead tr:first-child th:first-child {
+    text-align: left; padding-left: 20px;
+    border-radius: 0; min-width: 170px;
+  }
+
+  table.sched thead tr:first-child th.sun-col { background: var(--primary-dark); }
+
+  table.sched .day-num-row th {
+    background: #1e3545; color: rgba(255,255,255,0.8);
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    padding: 7px 10px; text-align: center; font-weight: 500;
+  }
+
+  table.sched .day-num-row th:first-child { background: #1e3545; }
+
+  table.sched .group-row td {
+    background: #eef4ff; color: var(--midnight);
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; padding: 7px 20px;
+    text-align: center; border-top: 2px solid var(--border);
+  }
+
+  table.sched tbody tr:not(.group-row) td {
+    padding: 9px 8px; text-align: center;
+    border-bottom: 1px solid #f5f0eb;
+    border-right: 1px solid #f5f0eb; transition: background 0.15s;
+  }
+
+  table.sched tbody tr:not(.group-row) td:first-child {
+    text-align: left; padding-left: 20px;
+    font-weight: 500; color: var(--text);
+    white-space: nowrap; font-size: 0.8rem;
+  }
+
+  table.sched tbody tr.desiree-row td:first-child {
+    font-weight: 700; color: var(--primary-dark); font-size: 0.85rem;
+  }
+
+  table.sched tbody tr.desiree-row td:first-child::after {
+    content: ' ★'; color: var(--primary); font-size: 0.75rem;
+  }
+
+  table.sched tbody tr:not(.group-row):hover td { background: rgba(232,84,122,0.04); }
+  table.sched tbody tr.desiree-row td { background: rgba(232,84,122,0.04) !important; }
+  table.sched tbody tr.desiree-row:hover td { background: rgba(232,84,122,0.09) !important; }
+
+  .shift-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 28px; border-radius: 7px;
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 0.5px;
+  }
+
+  .shift-M  { background: #dbeafe; color: #1d4ed8; }
+  .shift-A  { background: #fef3c7; color: #b45309; }
+  .shift-P  { background: #d1fae5; color: #065f46; }
+  .shift-M6 { background: #e0e7ff; color: #3730a3; }
+  .shift-A6 { background: #fce7f3; color: #9d174d; }
+  .shift-off { background: #fee2e2; color: #991b1b; width: 28px; height: 28px; border-radius: 6px; font-size: 0; }
+  .shift-gray { background: #e5e7eb; color: #6b7280; width: 28px; height: 28px; border-radius: 6px; }
+
+  td.desiree-cell .shift-chip {
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(232,84,122,0.25);
+    border: 1.5px solid rgba(232,84,122,0.3);
+  }
+
+  td.desiree-cell.off-cell { background: rgba(255,69,50,0.08) !important; }
+
+  .desiree-schedule {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+  }
+
+  .day-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+
+  .day-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .day-card.off { background: #fff5f5; border-color: #fecdd3; }
+  .day-card.work { border-color: var(--primary-light); }
+
+  .day-card.highlight {
+    background: linear-gradient(135deg, var(--primary-light), #fff);
+    border-color: var(--primary); box-shadow: 0 4px 20px var(--shadow);
+  }
+
+  .day-card-day {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+
+  .day-card-date {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700; color: var(--text);
+    line-height: 1; margin-bottom: 10px;
+  }
+
+  .day-card.highlight .day-card-date { color: var(--primary-dark); }
+
+  .day-card-shift {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 4px;
+  }
+
+  .day-card-shift-name {
+    font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .day-card-time {
+    font-size: 0.7rem; color: var(--muted);
+    margin-top: 4px; font-family: 'DM Mono', monospace;
+  }
+
+  .day-card.off .day-card-shift { color: #e11d48; }
+  .day-card.off .day-card-shift-name { color: #e11d48; }
+
+  .today-marker {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--primary); color: white;
+    font-size: 0.55rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 7px; border-radius: 6px;
+  }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; color: var(--text); font-weight: 500;
+  }
+
+  .legend-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 24px; border-radius: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700;
+  }
+
+  .colleagues-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .colleague-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+
+  .colleague-card:hover {
+    transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: var(--primary-light);
+  }
+
+  .colleague-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 700; flex-shrink: 0; color: white;
+  }
+
+  .colleague-name { font-weight: 600; font-size: 0.82rem; color: var(--text); }
+  .colleague-role { font-size: 0.68rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted); margin: 24px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .notes-area {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .notes-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  textarea.notes-input {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; color: var(--text);
+    resize: vertical; min-height: 120px; outline: none; transition: border-color 0.2s;
+  }
+
+  textarea.notes-input:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light);
+  }
+
+  .btn {
+    padding: 10px 22px; border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--primary); color: white;
+    box-shadow: 0 4px 14px var(--shadow);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark); transform: translateY(-1px);
+    box-shadow: 0 8px 20px var(--shadow);
+  }
+
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .desiree-schedule { grid-template-columns: repeat(3, 1fr); }
+    .colleagues-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-card { flex-direction: column; gap: 20px; }
+    .hero-right { width: 100%; }
+    .hero-shift-box { width: 100%; text-align: center; }
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 0 16px; }
+    .content { padding: 20px 16px 40px; }
+    header { padding: 0 16px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .desiree-schedule { grid-template-columns: repeat(2, 1fr); }
+    .colleagues-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🩺</div>
+      <div class="brand-text">
+        <h1>NurseShift</h1>
+        <p>Desiree's Personal Schedule</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="today-badge" id="todayBadge">Loading...</div>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-card">
+    <div class="hero-left">
+      <div class="hero-greeting">Welcome back,</div>
+      <div class="hero-name">Desiree Tuso 👋</div>
+      <div class="hero-role">New Nurse · Ward Staff</div>
+      <div class="hero-today">
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="workDaysCount">—</div>
+          <div class="hero-stat-lbl">Work Days</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="offDaysCount">—</div>
+          <div class="hero-stat-lbl">Off Days</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="daysLeft">—</div>
+          <div class="hero-stat-lbl">Days Left</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-shift-box">
+        <div class="hero-shift-label">Today's Shift</div>
+        <div class="hero-shift-value" id="todayShift">—</div>
+        <div class="hero-shift-desc" id="todayShiftDesc">Loading schedule...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="tabs">
+    <button class="tab active" onclick="showView('my-schedule')">My Schedule</button>
+    <button class="tab" onclick="showView('full-schedule')">Full Team</button>
+    <button class="tab" onclick="showView('colleagues')">Colleagues</button>
+  </div>
+
+  <div class="view active" id="view-my-schedule">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-icon">🌙</div>
+        <div class="stat-card-val" id="morningCount">0</div>
+        <div class="stat-card-lbl">Night M (10PM–6AM)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">🌅</div>
+        <div class="stat-card-val" id="afternoonCount">0</div>
+        <div class="stat-card-lbl">Morning A (6AM–2PM)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">☀️</div>
+        <div class="stat-card-val" id="pmCount">0</div>
+        <div class="stat-card-lbl">Afternoon P (2PM–10PM)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">💤</div>
+        <div class="stat-card-val" id="offCount">0</div>
+        <div class="stat-card-lbl">Days Off</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-chip shift-M">M</span> Night (10PM–6AM)</div>
+      <div class="legend-item"><span class="legend-chip shift-A">A</span> Morning (6AM–2PM)</div>
+      <div class="legend-item"><span class="legend-chip shift-P">P</span> Afternoon (2PM–10PM)</div>
+      <div class="legend-item"><span class="legend-chip shift-M6">M6</span> Night OT</div>
+      <div class="legend-item"><span class="legend-chip shift-A6">A6</span> Morning OT</div>
+      <div class="legend-item"><span class="legend-chip shift-off" style="background:#fee2e2;width:30px;height:24px;border-radius:6px;display:inline-block;"></span> Day Off</div>
+    </div>
+
+    <div id="desireeCards" class="desiree-schedule"></div>
+
+    <div style="margin-top: 28px;">
+      <div class="notes-area">
+        <div class="notes-title">📝 Shift Notes & Reminders</div>
+        <textarea class="notes-input" id="notesInput" placeholder="Add notes for your shift... e.g. bring lunch, swap notes with Jane Mae, check meds schedule..."></textarea>
+        <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;">
+          <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+          <span id="noteSavedMsg" style="font-size:0.75rem;color:var(--teal);display:none;">✓ Saved!</span>
+        </div>
+        <div id="savedNotes" style="margin-top:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-full-schedule">
+    <div class="schedule-container">
+      <div class="schedule-header">
+        <div>
+          <div class="schedule-title">Complete Team Schedule</div>
+          <div class="schedule-subtitle">Days 1–15 · All Staff · Desiree highlighted in pink ★</div>
+        </div>
+      </div>
+      <div class="full-table-wrap">
+        <table class="sched" id="fullTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-colleagues">
+    <div id="colleaguesContent"></div>
+  </div>
+
+</div>
+
+<script>
+const days = ['SUN','MON','TUE','WED','THU','FRI','SAT','SUN','MON','TUE','WED','THU','FRI','SAT','SUN'];
+const dates = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+
+const scheduleData = {
+  SENIORS: {
+    'DENSING, NOAH':        ['P','P','',null,'A6','P','M','M',null,null,null,null,null,null,null],
+    'DATU-HARON, JOHARA':   ['A',null,'A','A6','A','A',null,null,'A','A','A6','A',null,'A','A'],
+    'DE LOS REYES, KRIZTLE':[null,'A','A','P','P','M',null,null,'A','A6','P','M',null,'A','A'],
+    'BADAL, JULIE':         [null,null,'P','M6','M',null,'P','P','P','M',null,'A','A6','P','P'],
+    'CABANA, ERICA':        [null,'','','','','A','A','M',null,'P','M6',null,'P','M','M'],
+    'MEGUISO, ERMA JOY':    ['M','M','M',null,'P','M',null,'A','M','M6',null,'P','M6','M',null],
+  },
+  JUNIORS: {
+    'GO, NATHANIEL':        ['M6','M',null,'P','M6',null,'A','A','P',null,'M','M6',null,'P','P'],
+    'LLANITA, JUDEEVIER':   ['A6','A','M','M',null,'P','P','P','M',null,'A','A6','M',null,null],
+  },
+  'NEW NURSES': {
+    'MALIFER, ASHLEY REBA': [null,null,'A6','A','A','P','M',null,'P','P','P',null,'A','P','M'],
+    'ESPLIGUES, JANE MAE':  ['A','A6','P','M',null,null,'A6','P','M',null,'A','M','M',null,'A'],
+    'TIANGGAO, GLAZE ANN':  ['P','P','M6',null,null,'A','M6','M',null,'A','M',null,'A','A','M'],
+    'TUSO, DESIREE':        ['P','M6',null,'A','M','M',null,'A','A','M',null,'P','P','M',null],
+  },
+  'MIDWIVES/NA': {
+    'AWATIN, CLARISSE':     [null,'A','A','A',null,'A','A','A','M',null,'G','G','G','G','G'],
+    'MICABALO, MARIGOLD':   ['M','M','M','M','M','M',null,null,'P','M','M',null,'P','P',null],
+    'BUYOC, MIRAFLOR':      ['A','P','P',null,'A','P','M',null,'A','A','A','A','A',null,'A'],
+    'ARIGORAT, JENNIFER':   ['P',null,'A','P','P',null,'P','P',null,'A','P','P',null,'A','P'],
+  }
+};
+
+const desireeShifts = scheduleData['NEW NURSES']['TUSO, DESIREE'];
+
+const shiftInfo = {
+  'M':  { name: 'Night',        time: '10:00 PM – 6:00 AM', color: '#1d4ed8', bg: '#dbeafe' },
+  'A':  { name: 'Morning',      time: '6:00 AM – 2:00 PM',  color: '#b45309', bg: '#fef3c7' },
+  'P':  { name: 'Afternoon',    time: '2:00 PM – 10:00 PM', color: '#065f46', bg: '#d1fae5' },
+  'M6': { name: 'Night OT',     time: '10:00 PM – 4:00 AM', color: '#3730a3', bg: '#e0e7ff' },
+  'A6': { name: 'Morning OT',   time: '6:00 AM – 12:00 PM', color: '#9d174d', bg: '#fce7f3' },
+  'G':  { name: 'Special',      time: '',                    color: '#065f46', bg: '#d1fae5' },
+};
+
+const avatarColors = ['#e8547a','#2a9d8f','#f4a261','#264653','#8b5cf6','#ef4444','#0891b2','#65a30d'];
+
+function shiftClass(val) {
+  if (val === null) return 'shift-off';
+  if (val === '') return 'shift-gray';
+  if (val === 'M') return 'shift-M';
+  if (val === 'A') return 'shift-A';
+  if (val === 'P') return 'shift-P';
+  if (val === 'M6') return 'shift-M6';
+  if (val === 'A6') return 'shift-A6';
+  if (val === 'G') return 'shift-P';
+  return 'shift-gray';
+}
+
+function shiftDisplay(val) {
+  if (val === null) return '<span class="shift-chip shift-off"></span>';
+  if (val === '') return '<span class="shift-chip shift-gray"></span>';
+  return `<span class="shift-chip ${shiftClass(val)}">${val}</span>`;
+}
+
+function getInitials(name) {
+  return name.split(',')[0].trim().substring(0,2).toUpperCase();
+}
+
+function initToday() {
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('todayBadge').textContent = now.toLocaleDateString('en-PH', opts);
+  const dayNum = now.getDate();
+  const idx = (dayNum - 1) % 15;
+  const shift = desireeShifts[idx];
+  if (shift === null) {
+    document.getElementById('todayShift').textContent = 'OFF';
+    document.getElementById('todayShiftDesc').textContent = 'Rest day — take care! 💕';
+  } else if (shift) {
+    const info = shiftInfo[shift] || {};
+    document.getElementById('todayShift').textContent = shift;
+    document.getElementById('todayShiftDesc').textContent = `${info.name || shift} · ${info.time || ''}`;
+  } else {
+    document.getElementById('todayShift').textContent = '—';
+    document.getElementById('todayShiftDesc').textContent = 'Check with supervisor';
+  }
+}
+
+function initStats() {
+  let M=0, A=0, P=0, off=0;
+  desireeShifts.forEach(s => {
+    if (s === null) off++;
+    else if (s === 'M' || s === 'M6') M++;
+    else if (s === 'A' || s === 'A6') A++;
+    else if (s === 'P') P++;
+  });
+  const work = 15 - off;
+  document.getElementById('morningCount').textContent = M;
+  document.getElementById('afternoonCount').textContent = A;
+  document.getElementById('pmCount').textContent = P;
+  document.getElementById('offCount').textContent = off;
+  document.getElementById('workDaysCount').textContent = work;
+  document.getElementById('offDaysCount').textContent = off;
+  document.getElementById('daysLeft').textContent = Math.max(0, 15 - new Date().getDate());
+}
+
+function renderDesireeCards() {
+  const container = document.getElementById('desireeCards');
+  const today = new Date().getDate();
+  let html = '';
+  const dayNames = ['SUN','MON','TUE','WED','THU','FRI','SAT','SUN','MON','TUE','WED','THU','FRI','SAT','SUN'];
+  desireeShifts.forEach((shift, i) => {
+    const dateNum = i + 1;
+    const day = dayNames[i];
+    const isToday = dateNum === today;
+    const isOff = shift === null;
+    const info = shift ? (shiftInfo[shift] || {}) : {};
+    let cardClass = 'day-card';
+    if (isToday) cardClass += ' highlight';
+    else if (isOff) cardClass += ' off';
+    else cardClass += ' work';
+    let shiftContent = '';
+    if (isOff) {
+      shiftContent = `<div class="day-card-shift">OFF</div><div class="day-card-shift-name" style="color:#e11d48;">Rest Day</div><div class="day-card-time">💤 No duty</div>`;
+    } else if (shift === '') {
+      shiftContent = `<div class="day-card-shift" style="color:#6b7280;">—</div><div class="day-card-shift-name" style="color:#6b7280;">Unscheduled</div>`;
+    } else {
+      shiftContent = `
+        <div class="day-card-shift" style="color:${info.color || '#000'}">${shift}</div>
+        <div class="day-card-shift-name" style="color:${info.color || '#000'}">${info.name || shift}</div>
+        <div class="day-card-time">${info.time || ''}</div>
+      `;
+    }
+    html += `
+      <div class="${cardClass}">
+        ${isToday ? '<div class="today-marker">TODAY</div>' : ''}
+        <div class="day-card-day">${day}</div>
+        <div class="day-card-date">${dateNum}</div>
+        ${shiftContent}
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function renderFullTable() {
+  const table = document.getElementById('fullTable');
+  let html = '<thead>';
+  html += '<tr><th style="background:#1e3545;text-align:left;padding-left:20px;min-width:170px;">NAMES</th>';
+  days.forEach((d) => {
+    const isSun = d === 'SUN';
+    html += `<th class="${isSun ? 'sun-col' : ''}" style="min-width:44px;">${d}</th>`;
+  });
+  html += '</tr>';
+  html += '<tr class="day-num-row"><th></th>';
+  dates.forEach(d => html += `<th>${d}</th>`);
+  html += '</tr></thead><tbody>';
+  Object.entries(scheduleData).forEach(([group, nurses]) => {
+    html += `<tr class="group-row"><td colspan="16">${group}</td></tr>`;
+    Object.entries(nurses).forEach(([name, shifts]) => {
+      const isDesiree = name === 'TUSO, DESIREE';
+      html += `<tr class="${isDesiree ? 'desiree-row' : ''}"><td>${name}</td>`;
+      shifts.forEach((s) => {
+        const isOff = s === null;
+        html += `<td class="${isDesiree ? 'desiree-cell' : ''} ${isOff ? 'off-cell' : ''}">${shiftDisplay(s)}</td>`;
+      });
+      html += '</tr>';
+    });
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function renderColleagues() {
+  const container = document.getElementById('colleaguesContent');
+  let html = '';
+  Object.entries(scheduleData).forEach(([group, nurses]) => {
+    html += `<div class="section-label">${group}</div>`;
+    html += '<div class="colleagues-grid">';
+    Object.entries(nurses).forEach(([name, shifts], idx) => {
+      const isDesiree = name === 'TUSO, DESIREE';
+      const initials = getInitials(name);
+      const color = isDesiree ? '#e8547a' : avatarColors[idx % avatarColors.length];
+      const workDays = shifts.filter(s => s !== null && s !== '').length;
+      const offDays = shifts.filter(s => s === null).length;
+      html += `
+        <div class="colleague-card" ${isDesiree ? 'style="border-color:var(--primary);background:var(--primary-light);"' : ''}>
+          <div class="colleague-avatar" style="background:${color};">${initials}</div>
+          <div>
+            <div class="colleague-name">${name}${isDesiree ? ' ⭐ (You!)' : ''}</div>
+            <div class="colleague-role">${group}</div>
+            <div style="font-size:0.68rem;color:var(--muted);margin-top:3px;">${workDays} work · ${offDays} off</div>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+let notes = [];
+
+function saveNote() {
+  const val = document.getElementById('notesInput').value.trim();
+  if (!val) return;
+  notes.push({ text: val, time: new Date().toLocaleString('en-PH') });
+  document.getElementById('notesInput').value = '';
+  renderNotes();
+  const msg = document.getElementById('noteSavedMsg');
+  msg.style.display = 'inline';
+  setTimeout(() => msg.style.display = 'none', 2000);
+}
+
+function renderNotes() {
+  const container = document.getElementById('savedNotes');
+  if (!notes.length) { container.innerHTML = ''; return; }
+  container.innerHTML = notes.map((n, i) => `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:0.82rem;color:var(--text);">${n.text}</div>
+        <div style="font-size:0.65rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace;">${n.time}</div>
+      </div>
+      <button onclick="deleteNote(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 0 0 10px;">×</button>
+    </div>
+  `).join('');
+}
+
+function deleteNote(i) {
+  notes.splice(i, 1);
+  renderNotes();
+}
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+initToday();
+initStats();
+renderDesireeCards();
+renderFullTable();
+renderColleagues();
+</script>
+</body>
+</html>
